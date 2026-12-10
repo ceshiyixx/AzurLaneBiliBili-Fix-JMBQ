@@ -24,37 +24,27 @@ done
 chmod +x apkeep
 
 # Download Azur Lane
-
 echo "Get Azur Lane apk"
-
-    # eg: wget "your download link" -O "your packge name.apk" -q
-    #if you want to patch .xapk, change the suffix here to wget "your download link" -O "your packge name.xapk" -q
 7z x com.bilibili.AzurLane.zip
 echo "apk downloaded !"
 
-    # if you can only download .xapk file uncomment 2 lines below. (delete the '#')
-    #unzip -o com.YoStarJP.AzurLane.xapk -d AzurLane
-    #cp AzurLane/com.YoStarJP.AzurLane.apk .
-
-
-# Download JMBQ
-if [ ! -d "azurlane" ]; then
-    echo "download JMBQ"
-    git clone https://github.com/feathers-l/azurlane
-fi
-
 echo "Decompile Azur Lane apk"
-java -jar apktool.jar -q -f d com.bilibili.AzurLane.apk
+# 去掉了 -q 参数
+java -jar apktool.jar -f d com.bilibili.AzurLane.apk
 
 echo "Copy JMBQ libs"
-cp -r azurlane/. com.bilibili.AzurLane/lib/
+mkdir -p com.bilibili.AzurLane/lib
+# 直接使用当前目录下你上传的最新源码，不再去 git clone 旧版
+cp -r src AL_Mod_Maker com.bilibili.AzurLane/lib/
 
 echo "Patching Azur Lane with JMBQ"
 oncreate=$(grep -n -m 1 'onCreate'  com.bilibili.AzurLane/smali_classes3/com/unity3d/player/UnityPlayerActivity.smali | sed  's/[0-9]*\:\(.*\)/\1/')
 sed -ir "N; s#\($oncreate\n    .locals 2\)#\1\n    const-string v0, \"JMBQ\"\n\n    invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V\n#" com.bilibili.AzurLane/smali_classes3/com/unity3d/player/UnityPlayerActivity.smali
 
 echo "Build Patched Azur Lane apk"
-java -jar apktool.jar -q -f b com.bilibili.AzurLane -o build/com.bilibili.AzurLane.patched.apk
+# 去掉了 -q 参数，并确保 build 目录存在
+mkdir -p build
+java -jar apktool.jar -f b com.bilibili.AzurLane -o build/com.bilibili.AzurLane.patched.apk
 
 echo "Set Github Release version"
 s=($(./apkeep -a com.bilibili.AzurLane -l .))
