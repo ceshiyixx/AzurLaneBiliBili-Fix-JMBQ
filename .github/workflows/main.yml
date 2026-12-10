@@ -17,7 +17,7 @@ jobs:
           distribution: "adopt"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install build-tools
         run: |
@@ -34,6 +34,6 @@ jobs:
           repo_token: "${{ secrets.GITHUB_TOKEN }}"
           automatic_release_tag: "latest"
           draft: true
-          title: "Perseus Release v${{ env.PERSEUS_VERSION }}"
+          title: "JMBQ Release"
           files: |
             build/*.apk
