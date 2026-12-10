@@ -16,13 +16,19 @@ jobs:
           java-version: "17"
           distribution: "adopt"
 
+      # 关键：必须加回这一步，但用 with 参数限制它只装 platform-tools，绕开 v3 插件的默认 bug
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+
       # 这一步是为了把文件夹里嵌套的源码全挪到根目录，解决路径报错
       - name: Move source files to root
         run: |
           shopt -s dotglob
           mv azurlan-main/* . || true
 
-      # 直接使用系统自带的 sdkmanager，绕过报错的第三方插件
+      # 现在有了 setup-android 初始化环境，这个命令就能正常找到 sdkmanager 了
       - name: Install Android SDK Tools
         run: |
           yes | sdkmanager --licenses
