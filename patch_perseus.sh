@@ -1,4 +1,5 @@
 #!/bin/bash
+
 # Download apkeep
 get_artifact_download_url () {
     # Usage: get_download_url <repo_name> <artifact_name> <file_type>
@@ -29,8 +30,8 @@ echo "Get Azur Lane apk"
 echo "apk downloaded !"
 
 echo "Decompile Azur Lane apk"
-# 去掉了 -q 参数
-java -jar apktool.jar -f d com.bilibili.AzurLane.apk
+# 修改1：去掉了 -q 参数，并把 -f 放到了 d 后面
+java -jar apktool.jar d -f com.bilibili.AzurLane.apk
 
 echo "Copy JMBQ libs"
 mkdir -p com.bilibili.AzurLane/lib
@@ -42,9 +43,9 @@ oncreate=$(grep -n -m 1 'onCreate'  com.bilibili.AzurLane/smali_classes3/com/uni
 sed -ir "N; s#\($oncreate\n    .locals 2\)#\1\n    const-string v0, \"JMBQ\"\n\n    invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V\n#" com.bilibili.AzurLane/smali_classes3/com/unity3d/player/UnityPlayerActivity.smali
 
 echo "Build Patched Azur Lane apk"
-# 去掉了 -q 参数，并确保 build 目录存在
+# 修改2：去掉了 -q 参数，并把 -f 放到了 b 后面
 mkdir -p build
-java -jar apktool.jar -f b com.bilibili.AzurLane -o build/com.bilibili.AzurLane.patched.apk
+java -jar apktool.jar b -f com.bilibili.AzurLane -o build/com.bilibili.AzurLane.patched.apk
 
 echo "Set Github Release version"
 s=($(./apkeep -a com.bilibili.AzurLane -l .))
